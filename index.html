@@ -103,8 +103,13 @@
   .leaflet-tile-pane{filter:var(--tile-filter)}
   .leaflet-bar{border:1px solid var(--line-2)!important;box-shadow:none!important;border-radius:6px;overflow:hidden}
   .leaflet-bar a{background:var(--panel)!important;color:var(--ink)!important;border-bottom-color:var(--line)!important}
-  .leaflet-bar a.maplock{width:auto;padding:0 9px;font:12px var(--sans);white-space:nowrap}
-  .leaflet-bar a.maplock.on{color:var(--acc)!important}
+  .leaflet-bar.lockbar{border-radius:999px;background:color-mix(in srgb,var(--panel) 72%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .leaflet-bar.lockbar a.maplock{display:inline-flex;align-items:center;gap:6px;width:auto;height:32px;padding:0 13px 0 11px;border-radius:999px;background:transparent!important;font:500 12.5px/1 var(--sans);white-space:nowrap;transition:color .2s ease,transform .15s ease;-webkit-tap-highlight-color:transparent}
+  .leaflet-bar.lockbar a.maplock:active{transform:scale(.94)}
+  .leaflet-bar.lockbar a.maplock.on{color:var(--acc)!important}
+  .maplock svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+  .maplock svg path{transform-origin:16px 11px;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+  .maplock.on svg path{transform:rotate(24deg)}
   .leaflet-control-attribution{background:color-mix(in srgb,var(--panel) 80%,transparent)!important;color:var(--mute)!important;font:10px var(--sans)}
   .leaflet-control-attribution a{color:var(--ink-2)!important}
   .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--ink);box-shadow:0 8px 24px -12px rgba(0,0,0,.6)}
@@ -857,12 +862,14 @@
   }
   if (TOUCH) {
     var Lock = L.Control.extend({ onAdd: function () {
-      var bar = L.DomUtil.create("div", "leaflet-bar"), a = L.DomUtil.create("a", "maplock", bar);
-      a.href = "#"; a.setAttribute("role", "button"); a.textContent = "解锁地图";
+      var bar = L.DomUtil.create("div", "leaflet-bar lockbar"), a = L.DomUtil.create("a", "maplock", bar);
+      a.href = "#"; a.setAttribute("role", "button");
+      a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg><span>解锁地图</span>';
+      var label = a.lastChild;
       L.DomEvent.on(a, "click", function (e) {
         L.DomEvent.stop(e);
-        if (map.dragging.enabled()) { map.dragging.disable(); a.textContent = "解锁地图"; a.classList.remove("on"); }
-        else { map.dragging.enable(); a.textContent = "锁定地图"; a.classList.add("on"); }
+        if (map.dragging.enabled()) { map.dragging.disable(); label.textContent = "解锁地图"; a.classList.remove("on"); }
+        else { map.dragging.enable(); label.textContent = "锁定地图"; a.classList.add("on"); }
       });
       return bar;
     } });
