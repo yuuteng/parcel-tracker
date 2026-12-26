@@ -134,7 +134,7 @@
   .card{cursor:pointer}
   .hd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:11px 14px}
   .hd-l,.hd-m,.hd-r{display:flex;align-items:center;gap:6px 10px;min-width:0}
-  .hd-m{flex:1 1 auto;flex-wrap:wrap}
+  .hd-m{flex:1 1 200px;flex-wrap:wrap}
   .hd-r{margin-left:auto}
   .grip{cursor:grab;color:var(--mute);font-size:16px;line-height:1;padding:2px 2px;user-select:none;-webkit-user-select:none;touch-action:none;letter-spacing:-2px}
   .grip:active{cursor:grabbing}
@@ -911,7 +911,10 @@
       var last = i === stops.length - 1 && (!shipLL || !!endLL);
       var m = L.circleMarker(p.ll, last ? { radius: dim ? 6 : 8, color: ring, fillColor: here, fillOpacity: op, opacity: op, weight: 3 }
                                       : { radius: 3.5, color: acc, fillColor: acc, fillOpacity: op, opacity: op, weight: 1 }).addTo(r.layer);
-      m.bindPopup('<b>' + esc(showPlace(p.place)) + '</b><span class="mono">' + esc(p.t.time) + '</span>' + esc(p.t.info), popOpts());
+      // Skip the event text when it only repeats the place name in the popup title.
+      var pName = showPlace(p.place), pInfo = String(p.t.info || "");
+      if (pInfo.replace(/^现站[:：]\s*/, "").replace(/[,，。\s]/g, "") === String(pName).replace(/[,，。\s]/g, "")) pInfo = "";
+      m.bindPopup('<b>' + esc(pName) + '</b><span class="mono">' + esc(p.t.time) + '</span>' + esc(pInfo), popOpts());
       if (!last) m.bindTooltip(showPlace(p.place));
       if (last) r.here = m;
     });
@@ -964,7 +967,7 @@
     var want = openPopup && r.here && !r.pending, done = false;
     function pop() { if (done || !want || sel !== n) return; done = true; var pp = r.here.getPopup(); if (pp) L.setOptions(pp, popOpts()); r.here.openPopup(); }
     if (want) { map.once("moveend", pop); setTimeout(pop, 700); }
-    if (hasArea) map.fitBounds(b.pad(.25), { maxZoom: 7 }); else map.setView(b.getCenter(), 6);
+    if (hasArea) map.fitBounds(b.pad(.12), { maxZoom: 7 }); else map.setView(b.getCenter(), 6);
   }
   function geoStatus() {
     var pending = 0, miss = 0;
